@@ -1,0 +1,35 @@
+@import "./styles/pages-common.css";
+
+.App {
+  min-height: 100vh;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  font-size: 1rem;
+  font-family: var(--admin-font-sans);
+}
+
+/* Main content area — responsive padding */
+.admin-main {
+  padding: var(--admin-space-6) var(--admin-space-8);
+}
+
+@media (max-width: 768px) {
+  .admin-main {
+    padding: var(--admin-space-5) var(--admin-space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-main {
+    padding: var(--admin-space-4) var(--admin-space-3);
+  }
+}

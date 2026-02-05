@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment — Oriona</title>
+  <link rel="stylesheet" href="../../payment/index.css">
+  <style id="payment-inline-css">/* Inline so CSS always applies on mobile (no second request) */
+:root{--bg:#0f0f14;--bg-card:#16161d;--bg-elevated:#1c1c26;--border:rgba(255,255,255,0.08);--border-focus:rgba(99,102,241,0.5);--text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#6366f1;--accent-hover:#818cf8;--accent-soft:rgba(99,102,241,0.15);--success:#22c55e;--radius:14px;--radius-sm:10px;--shadow:0 4px 24px rgba(0,0,0,0.25);--font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:var(--font);font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}.page{min-height:100vh;position:relative}.page-bg{position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(99,102,241,0.15),transparent),radial-gradient(ellipse 60% 40% at 100% 50%,rgba(139,92,246,0.08),transparent),radial-gradient(ellipse 60% 40% at 0% 80%,rgba(99,102,241,0.06),transparent);pointer-events:none}.main{position:relative;max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem}.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}.brand{display:flex;align-items:center;gap:.5rem}.brand-icon{color:var(--accent);font-size:1.35rem}.brand-name{font-weight:700;font-size:1.2rem;letter-spacing:-.02em}.header-badge{font-size:.75rem;font-weight:500;color:var(--text-muted);background:var(--bg-elevated);padding:.35rem .65rem;border-radius:999px;border:1px solid var(--border)}.content{display:flex;flex-direction:column;gap:1.5rem}.title{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.03em;line-height:1.25}.subtitle{margin:0;font-size:.95rem;color:var(--text-muted);line-height:1.5}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.35rem;box-shadow:var(--shadow)}.card-title{margin:0 0 1.25rem 0;font-size:1.05rem;font-weight:600;color:var(--text)}.card-method{padding:1rem 1.25rem}.method{display:flex;align-items:center;gap:1rem}.method-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);border-radius:var(--radius-sm);flex-shrink:0}.method-text{flex:1;display:flex;flex-direction:column;gap:.2rem}.method-text strong{font-size:1rem;font-weight:600;color:var(--text)}.method-text span{font-size:.85rem;color:var(--text-muted)}.method-check{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:50%;font-size:.75rem;font-weight:700;flex-shrink:0}.field{margin-bottom:1.25rem}.field:last-of-type{margin-bottom:0}.field label{display:block;font-size:.8rem;font-weight:500;color:var(--text-muted);margin-bottom:.5rem}.field input{width:100%;padding:.75rem 1rem;font-size:.95rem;font-family:inherit;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);transition:border-color .2s,box-shadow .2s}.btn-secondary{width:100%;margin-top:.75rem;padding:.75rem 1rem;font-size:.95rem;font-weight:600;font-family:inherit;color:rgba(255,255,255,.9);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-sm);cursor:pointer;transition:background .2s,border-color .2s,transform .1s}.btn-secondary:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}.btn-secondary:disabled{opacity:.6;cursor:not-allowed}.field input:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-soft)}.code-row{display:flex;align-items:center;gap:.75rem}.code-value{flex:1;padding:.75rem 1rem;font-size:.95rem;font-family:ui-monospace,monospace;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(99,102,241,.25);border-radius:var(--radius-sm);letter-spacing:.02em}.btn-copy{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem .9rem;font-size:.85rem;font-weight:500;font-family:inherit;color:var(--text-muted);background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}.btn-copy-sm{padding:.4rem}.qr-section{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start;margin:1.5rem 0}.qr-wrap{flex-shrink:0}.qr-inner{padding:1rem;background:#fff;border-radius:var(--radius-sm);border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.2)}.qr-inner img{display:block;width:200px;height:200px;max-width:100%}.bank-info{flex:1;min-width:200px;display:flex;flex-direction:column;gap:.75rem}.bank-row{display:flex;flex-direction:column;gap:.35rem;padding:.75rem 1rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm)}.bank-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim)}.bank-value{font-size:.95rem;font-weight:600;color:var(--text)}.bank-value.mono{font-family:ui-monospace,monospace}.bank-value-row{display:flex;align-items:center;gap:.5rem}.amount-hint{margin:.75rem 0 .25rem 0;padding:.85rem 1rem;background:rgba(99,102,241,.08);border:1px dashed rgba(99,102,241,.25);border-radius:var(--radius-sm);color:var(--text-muted);font-size:.9rem}.btn-primary{width:100%;margin-top:.5rem;padding:1rem 1.25rem;font-size:1rem;font-weight:600;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--accent) 0%,#4f46e5 100%);border:0;border-radius:var(--radius-sm);cursor:pointer;box-shadow:0 4px 14px rgba(99,102,241,.4)}.btn-primary:hover:not(:disabled){opacity:.95;transform:translateY(-1px)}.btn-primary:disabled{opacity:.7;cursor:not-allowed}.security{display:flex;align-items:center;justify-content:center;gap:.5rem;padding-top:1rem;font-size:.8rem;color:var(--text-dim)}.payment-success-widget{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:rgba(0,0,0,.6)}.payment-success-widget[hidden]{display:none}.payment-success-widget-inner{max-width:400px;width:100%;padding:2rem;background:var(--bg-card);border:1px solid rgba(34,197,94,.3);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center}.payment-error-toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:1001;max-width:90%;padding:.85rem 1.25rem;background:rgba(239,68,68,.95);border-radius:var(--radius-sm);color:#fff;font-size:.9rem;font-weight:500}.payment-error-toast[hidden]{display:none}html{overflow-x:hidden}.main{min-width:0;width:100%}@media(max-width:768px){.main{padding:1.25rem 1rem 2rem}.title{font-size:1.45rem}.card{padding:1.2rem}.qr-section{gap:1.25rem}}@media(max-width:480px){.main{padding:1rem .875rem 1.5rem}.header{flex-wrap:wrap;gap:.75rem}.header-badge{order:3;width:100%;text-align:center}.title{font-size:1.35rem}.content{gap:1.25rem}.card-payment{padding:1.1rem}.qr-section{flex-direction:column;align-items:center;gap:1rem}.qr-inner img{width:180px;height:180px;max-width:100%;aspect-ratio:1}.bank-info{width:100%}.btn-primary{padding:.9rem 1rem;min-height:48px}}</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+    <div class="page-bg" aria-hidden="true"></div>
+
+    <main class="main">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon">◇</span>
+          <span class="brand-name">Oriona</span>
+        </div>
+        <span class="header-badge">Secure payment</span>
+      </header>
+
+      <section class="content">
+        <h1 class="title">Complete your payment</h1>
+        <p class="subtitle">Scan the QR code with your banking app or use the details below.</p>
+
+        <div class="card card-method">
+          <div class="method">
+            <div class="method-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="method-text">
+              <strong>QR Code</strong>
+              <span>Scan to pay with your banking app</span>
+            </div>
+            <span class="method-check" aria-hidden="true">✓</span>
+          </div>
+        </div>
+
+        <div class="card card-payment">
+          <h2 class="card-title">Payment details</h2>
+
+          <div class="field" id="email-field">
+            <label id="email-label">Account</label>
+            <div class="code-value" id="email-display" aria-readonly="true">—</div>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (VND)</label>
+            <input type="number" id="amount" min="1000" step="1000" placeholder="e.g. 315000" value="" autocomplete="off">
+            <button type="button" class="btn-secondary" id="confirm-amount" disabled>
+              Confirm amount
+            </button>
+          </div>
+
+          <div class="amount-hint" id="amount-hint">
+            Enter an amount to generate your QR code and payment details.
+          </div>
+
+          <div class="qr-section" id="qr-section" hidden>
+            <div class="qr-wrap">
+              <div class="qr-inner">
+                <img id="qr-image" src="https://img.vietqr.io/image/MB-0388644266-qr_only.png?amount=315000&addInfo=GFOCUS-PRO-X7R2B9" alt="QR code for bank transfer" width="200" height="200">
+              </div>
+            </div>
+            <div class="bank-info">
+              <div class="bank-row">
+                <span class="bank-label">Bank</span>
+                <span class="bank-value">MB BANK</span>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Account number</span>
+                <div class="bank-value-row">
+                  <span class="bank-value mono">0388 644 266</span>
+                  <button type="button" class="btn-copy btn-copy-sm" id="copy-account" title="Copy account" aria-label="Copy account number">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Account name</span>
+                <span class="bank-value">ORIONA PAYMENT</span>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Transaction note</span>
+                <div class="bank-value-row">
+                  <span class="bank-value mono" id="txn-note-display">ORIONA-DEPOSIT-</span>
+                  <button type="button" class="btn-copy btn-copy-sm" id="copy-note" title="Copy note" aria-label="Copy transaction note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="bank-row bank-row-amount">
+                <span class="bank-label">Amount</span>
+                <span class="bank-value amount" id="amount-display">315,000 VND</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="btn-done" hidden>
+            I have transferred
+          </button>
+          <p class="hint" id="transfer-hint" hidden>Your account will be activated automatically after we confirm the transfer.</p>
+        </div>
+
+        <footer class="security">
+          <svg class="security-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Secured with 256-bit SSL</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Success widget (shown after payment verified) -->
+  <div class="payment-success-widget" id="payment-success-widget" role="alert" aria-live="polite" hidden>
+    <div class="payment-success-widget-inner">
+      <div class="payment-success-icon" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h2 class="payment-success-title">Payment successful</h2>
+      <p class="payment-success-message" id="payment-success-message">Your payment has been successfully processed.</p>
+      <p class="payment-success-balance" id="payment-success-balance" style="margin-top:0.75rem;font-size:1.1rem;font-weight:600;color:var(--success);" hidden></p>
+    </div>
+  </div>
+
+  <!-- Error message (shown when verification fails) -->
+  <div class="payment-error-toast" id="payment-error-toast" role="alert" aria-live="polite" hidden>
+    <span class="payment-error-text" id="payment-error-text"></span>
+  </div>
+
+  <script>
+    (function () {
+      var copyAccountBtn = document.getElementById('copy-account');
+      var copyNoteBtn = document.getElementById('copy-note');
+      var btnDone = document.getElementById('btn-done');
+      var transferHint = document.getElementById('transfer-hint');
+      var amountInput = document.getElementById('amount');
+      var confirmAmountBtn = document.getElementById('confirm-amount');
+      var amountDisplay = document.getElementById('amount-display');
+      var qrImage = document.getElementById('qr-image');
+      var qrSection = document.getElementById('qr-section');
+      var amountHint = document.getElementById('amount-hint');
+      var txnNoteDisplay = document.getElementById('txn-note-display');
+
+      var BASE_QR = 'https://img.vietqr.io/image/MB-0388644266-qr_only.png';
+      var confirmed = false;
+      var transactionNote = '';
+
+      function formatAmount(v) {
+        var n = parseInt(v, 10) || 0;
+        return n.toLocaleString('en-US') + ' VND';
+      }
+
+      function updateAmountDisplay() {
+        var v = amountInput ? amountInput.value : '';
+        var n = parseInt(v, 10) || 0;
+        var ok = n >= 1000;
+        if (amountDisplay) amountDisplay.textContent = ok ? formatAmount(n) : '—';
+        if (confirmAmountBtn) confirmAmountBtn.disabled = !ok;
+
+        // Only show QR + details AFTER user confirms amount
+        if (amountHint) {
+          amountHint.hidden = ok && confirmed;
+          if (!amountHint.hidden) {
+            amountHint.textContent = ok
+              ? 'Confirm the amount to generate your QR code and payment details.'
+              : 'Enter an amount to generate your QR code and payment details.';
+          }
+        }
+        if (qrSection) qrSection.hidden = !(ok && confirmed);
+        if (btnDone) btnDone.hidden = !(ok && confirmed);
+        if (transferHint) transferHint.hidden = !(ok && confirmed);
+
+        if (qrImage && ok && confirmed) {
+          qrImage.src = BASE_QR + '?amount=' + n + '&addInfo=' + encodeURIComponent(transactionNote || '');
+        }
+      }
+
+      if (amountInput) {
+        amountInput.addEventListener('input', updateAmountDisplay);
+        amountInput.addEventListener('change', updateAmountDisplay);
+      }
+
+      if (confirmAmountBtn) {
+        confirmAmountBtn.addEventListener('click', function () {
+          var v = amountInput ? amountInput.value : '';
+          var n = parseInt(v, 10) || 0;
+          if (n < 1000) {
+            showError('Please enter a valid amount (min 1,000 VND).');
+            return;
+          }
+          confirmed = true;
+          confirmAmountBtn.textContent = 'Amount confirmed';
+          confirmAmountBtn.disabled = true;
+          updateAmountDisplay();
+        });
+      }
+
+      function showCopied(btn, label) {
+        var text = btn.querySelector('.btn-copy-text');
+        if (text) {
+          text.textContent = 'Copied!';
+          setTimeout(function () { text.textContent = label || 'Copy'; }, 2000);
+        }
+      }
+
+      function copyToClipboard(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(str);
+        }
+        var ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          return Promise.resolve();
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      if (copyNoteBtn) {
+        copyNoteBtn.addEventListener('click', function () {
+          if (!transactionNote) return;
+          copyToClipboard(transactionNote).then(function () {
+            copyNoteBtn.classList.add('copied');
+            setTimeout(function () { copyNoteBtn.classList.remove('copied'); }, 2000);
+          });
+        });
+      }
+
+      if (copyAccountBtn) {
+        copyAccountBtn.addEventListener('click', function () {
+          copyToClipboard('0388644266').then(function () {
+            copyAccountBtn.classList.add('copied');
+            setTimeout(function () { copyAccountBtn.classList.remove('copied'); }, 2000);
+          });
+        });
+      }
+
+      function showError(msg) {
+        var toast = document.getElementById('payment-error-toast');
+        var text = document.getElementById('payment-error-text');
+        if (toast && text) {
+          text.textContent = msg;
+          toast.removeAttribute('hidden');
+          setTimeout(function () { toast.setAttribute('hidden', ''); }, 5000);
+        }
+      }
+
+      if (btnDone) {
+        btnDone.addEventListener('click', function () {
+          var amountVal = amountInput ? amountInput.value : '';
+          var amountNum = parseInt(amountVal, 10);
+          if (!amountInput || isNaN(amountNum) || amountNum < 1000) {
+            showError('Please enter a valid amount (min 1,000 VND).');
+            return;
+          }
+          if (!confirmed) {
+            showError('Please confirm the amount first.');
+            return;
+          }
+          btnDone.disabled = true;
+          btnDone.textContent = 'Checking payment…';
+          var pathMatch = window.location.pathname.match(/\/client\/payment\/([^/]+)/);
+          var uuid = pathMatch ? pathMatch[1] : null;
+          if (!uuid) { showError('Invalid payment link.'); btnDone.disabled = false; btnDone.textContent = 'I have transferred'; return; }
+          fetch(window.location.origin + '/api/payment/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: amountNum, uuid: uuid })
+          })
+            .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+            .then(function (result) {
+              if (result.ok && result.data.success) {
+                var widget = document.getElementById('payment-success-widget');
+                var balanceEl = document.getElementById('payment-success-balance');
+                if (balanceEl && result.data.new_balance != null) {
+                  var bal = parseFloat(result.data.new_balance);
+                  balanceEl.textContent = 'New balance: $' + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                  balanceEl.removeAttribute('hidden');
+                }
+                widget.removeAttribute('hidden');
+                btnDone.textContent = 'Payment verified';
+              } else {
+                btnDone.disabled = false;
+                btnDone.textContent = 'I have transferred';
+                showError(result.data && result.data.error ? result.data.error : 'Payment not found yet. Please try again in a few minutes.');
+              }
+            })
+            .catch(function () {
+              btnDone.disabled = false;
+              btnDone.textContent = 'I have transferred';
+              showError('Unable to verify. Please try again later.');
+            });
+        });
+      }
+
+      // Read uuid from URL /client/payment/:uuid, then set transaction note format: ORIONA-DEPOSIT-{UUID}
+      var match = window.location.pathname.match(/\/client\/payment\/([^/]+)/);
+      var uuidFromPath = match ? match[1] : null;
+      if (match) {
+        window.__paymentUuid = match[1];
+        transactionNote = 'ORIONA-DEPOSIT-' + match[1];
+        if (txnNoteDisplay) txnNoteDisplay.textContent = transactionNote;
+      }
+
+      // Set account email: from ?email= (mobile) or fetch GET /api/payment/user/:uuid
+      var emailDisplay = document.getElementById('email-display');
+      function setEmailDisplay(email) {
+        if (emailDisplay) emailDisplay.textContent = email && email.trim() ? email.trim() : '—';
+      }
+      var emailParam = (function () {
+        var q = window.location.search.slice(1);
+        var params = {};
+        q.split('&').forEach(function (p) {
+          var kv = p.split('=');
+          if (kv[0] && kv[1] != null) params[kv[0]] = decodeURIComponent(kv[1].replace(/\+/g, ' '));
+        });
+        return params.email || null;
+      })();
+      if (emailParam) {
+        setEmailDisplay(emailParam);
+      } else if (uuidFromPath) {
+        fetch(window.location.origin + '/api/payment/user/' + encodeURIComponent(uuidFromPath))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) { if (data && data.email) setEmailDisplay(data.email); })
+          .catch(function () { setEmailDisplay('—'); });
+      } else {
+        setEmailDisplay('—');
+      }
+
+      updateAmountDisplay();
+    })();
+  </script>
+</body>
+</html>

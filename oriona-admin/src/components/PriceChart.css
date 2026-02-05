@@ -1,0 +1,70 @@
+/* PriceChart — line + area like mobile app */
+.price-chart-container {
+  width: 100%;
+}
+
+.price-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+}
+
+.price-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.price-chart-label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 0.25rem;
+}
+
+.price-chart-price-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.price-chart-current {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.price-chart-change {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+.price-chart-change.positive {
+  color: #34C759;
+  background: rgba(52, 199, 89, 0.15);
+}
+
+.price-chart-change.negative {
+  color: #FF3B30;
+  background: rgba(255, 59, 48, 0.15);
+}
+
+.price-chart-range {
+  text-align: right;
+}
+
+.price-chart-range-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.15rem;
+}
+
+.price-chart-range-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}

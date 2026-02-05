@@ -1,0 +1,17 @@
+{
+  "name": "oriona-contracts",
+  "version": "1.0.0",
+  "description": "Oriona on-chain fragment ownership",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js",
+    "deploy:network": "hardhat run scripts/deploy.js --network"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.0",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0"
+  }
+}

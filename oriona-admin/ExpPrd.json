@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "name": "The Urban Micro-Hub",
+        "Price": 150000,
+        "Fragments": 300000,
+        "APY": 11.5,
+        "Description": "A smart studio apartment complex located in the heart of the city's tech district. This asset focuses on maximizing rental yield from young professionals. Profits are backed by real-world lease agreements and distributed every second via Streaming Dividends."
+    },
+    {
+        "id": 2,
+        "name": "Neo-Brutalist Sky Penthouse",
+        "Price": 500000,
+        "Fragments": 50000,
+        "APY": 9,
+        "Description": "An exclusive, one-of-a-kind penthouse featuring modern brutalist architecture. This asset is designed for high capital appreciation due to its iconic design and prime location. Perfect for investors looking to hold a prestigious piece of the Oriona skyline."
+    }
+]

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Withdraw — Oriona</title>
+  <link rel="stylesheet" href="../../payment/index.css">
+  <style id="withdraw-inline-css">/* Inline so CSS always applies on mobile (no second request) */
+:root{--bg:#0f0f14;--bg-card:#16161d;--bg-elevated:#1c1c26;--border:rgba(255,255,255,0.08);--border-focus:rgba(99,102,241,0.5);--text:#f4f4f5;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#6366f1;--accent-hover:#818cf8;--accent-soft:rgba(99,102,241,0.15);--success:#22c55e;--radius:14px;--radius-sm:10px;--shadow:0 4px 24px rgba(0,0,0,0.25);--font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:var(--font);font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}.page{min-height:100vh;position:relative}.page-bg{position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(99,102,241,0.15),transparent),radial-gradient(ellipse 60% 40% at 100% 50%,rgba(139,92,246,0.08),transparent),radial-gradient(ellipse 60% 40% at 0% 80%,rgba(99,102,241,0.06),transparent);pointer-events:none}.main{position:relative;max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem}.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}.brand{display:flex;align-items:center;gap:.5rem}.brand-icon{color:var(--accent);font-size:1.35rem}.brand-name{font-weight:700;font-size:1.2rem;letter-spacing:-.02em}.header-badge{font-size:.75rem;font-weight:500;color:var(--text-muted);background:var(--bg-elevated);padding:.35rem .65rem;border-radius:999px;border:1px solid var(--border)}.content{display:flex;flex-direction:column;gap:1.5rem}.title{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.03em;line-height:1.25}.subtitle{margin:0;font-size:.95rem;color:var(--text-muted);line-height:1.5}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.35rem;box-shadow:var(--shadow)}.card-title{margin:0 0 1.25rem 0;font-size:1.05rem;font-weight:600;color:var(--text)}.field{margin-bottom:1.25rem}.field:last-of-type{margin-bottom:0}.field label{display:block;font-size:.8rem;font-weight:500;color:var(--text-muted);margin-bottom:.5rem}.field input{width:100%;padding:.75rem 1rem;font-size:.95rem;font-family:inherit;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);transition:border-color .2s,box-shadow .2s}.field input:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-soft)}.btn-primary{width:100%;margin-top:.5rem;padding:1rem 1.25rem;font-size:1rem;font-weight:600;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--accent) 0%,#4f46e5 100%);border:0;border-radius:var(--radius-sm);cursor:pointer;box-shadow:0 4px 14px rgba(99,102,241,.4)}.btn-primary:hover:not(:disabled){opacity:.95;transform:translateY(-1px)}.btn-primary:disabled{opacity:.7;cursor:not-allowed}.payment-success-widget{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:rgba(0,0,0,.6)}.payment-success-widget[hidden]{display:none}.payment-success-widget-inner{max-width:400px;width:100%;padding:2rem;background:var(--bg-card);border:1px solid rgba(34,197,94,.3);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center}.payment-error-toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:1001;max-width:90%;padding:.85rem 1.25rem;background:rgba(239,68,68,.95);border-radius:var(--radius-sm);color:#fff;font-size:.9rem;font-weight:500}.payment-error-toast[hidden]{display:none}html{overflow-x:hidden}.main{min-width:0;width:100%}.balance-display{font-size:1.25rem;font-weight:700;color:var(--accent);margin:.5rem 0 1rem 0}.withdraw-success-balance{margin-top:.75rem;font-size:1.1rem;font-weight:600;color:var(--success)}@media(max-width:480px){.main{padding:1rem .875rem 1.5rem}.header{flex-wrap:wrap;gap:.75rem}.header-badge{order:3;width:100%;text-align:center}.title{font-size:1.35rem}.content{gap:1.25rem}.card{padding:1.1rem}.btn-primary{padding:.9rem 1rem;min-height:48px}}</style>
+</head>
+<body>
+  <div class="page">
+    <div class="page-bg" aria-hidden="true"></div>
+    <main class="main">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon">◇</span>
+          <span class="brand-name">Oriona</span>
+        </div>
+        <span class="header-badge">Withdraw</span>
+      </header>
+
+      <section class="content">
+        <h1 class="title">Withdraw funds</h1>
+        <p class="subtitle">Request a withdrawal to your bank account. Balance is in USD.</p>
+
+        <div class="card card-payment">
+          <h2 class="card-title">Current balance</h2>
+          <p class="balance-display" id="current-balance">Loading…</p>
+
+          <div class="field">
+            <label for="amount">Amount (USD)</label>
+            <input type="number" id="amount" min="0.01" step="0.01" placeholder="e.g. 50.00" value="" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="bank-name">Bank name (optional)</label>
+            <input type="text" id="bank-name" placeholder="e.g. MB Bank" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="account-number">Account number (optional)</label>
+            <input type="text" id="account-number" placeholder="Your bank account number" autocomplete="off">
+          </div>
+          <button type="button" class="btn-primary" id="btn-withdraw" disabled>
+            Submit withdrawal
+          </button>
+        </div>
+      </section>
+
+      <div class="payment-success-widget" id="withdraw-success-widget" role="alert" hidden>
+        <div class="payment-success-widget-inner">
+          <div class="payment-success-icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h2 class="payment-success-title">Withdrawal submitted</h2>
+          <p class="payment-success-message">Your withdrawal request has been processed. Funds will be transferred to your bank account.</p>
+          <p class="withdraw-success-balance" id="withdraw-new-balance" hidden></p>
+        </div>
+      </div>
+
+      <div class="payment-error-toast" id="withdraw-error-toast" role="alert" hidden>
+        <span class="payment-error-text" id="withdraw-error-text"></span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var match = window.location.pathname.match(/\/client\/withdraw\/([^/]+)/);
+      var uuid = match ? match[1] : null;
+      if (!uuid) {
+        document.getElementById('current-balance').textContent = 'Invalid link.';
+        return;
+      }
+
+      var balanceEl = document.getElementById('current-balance');
+      var amountInput = document.getElementById('amount');
+      var btnWithdraw = document.getElementById('btn-withdraw');
+      var successWidget = document.getElementById('withdraw-success-widget');
+      var newBalanceEl = document.getElementById('withdraw-new-balance');
+      var errorToast = document.getElementById('withdraw-error-toast');
+      var errorText = document.getElementById('withdraw-error-text');
+
+      function showError(msg) {
+        if (errorText) errorText.textContent = msg || 'Something went wrong.';
+        if (errorToast) errorToast.removeAttribute('hidden');
+        setTimeout(function () { if (errorToast) errorToast.setAttribute('hidden', ''); }, 4000);
+      }
+
+      function fetchBalance() {
+        fetch(window.location.origin + '/api/payment/balance/' + encodeURIComponent(uuid))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var bal = data.balance != null ? parseFloat(data.balance) : NaN;
+            if (!isNaN(bal)) {
+              balanceEl.textContent = '$' + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+              balanceEl.textContent = 'Unable to load balance.';
+            }
+          })
+          .catch(function () { balanceEl.textContent = 'Unable to load balance.'; });
+      }
+
+      function updateButton() {
+        var v = amountInput ? amountInput.value : '';
+        var n = parseFloat(v);
+        btnWithdraw.disabled = !(n > 0);
+      }
+
+      if (amountInput) {
+        amountInput.addEventListener('input', updateButton);
+        amountInput.addEventListener('change', updateButton);
+      }
+
+      if (btnWithdraw) {
+        btnWithdraw.addEventListener('click', function () {
+          var v = amountInput ? amountInput.value : '';
+          var n = parseFloat(v);
+          if (!(n > 0)) {
+            showError('Please enter a valid amount.');
+            return;
+          }
+          var bankName = (document.getElementById('bank-name') && document.getElementById('bank-name').value) || '';
+          var accountNumber = (document.getElementById('account-number') && document.getElementById('account-number').value) || '';
+
+          btnWithdraw.disabled = true;
+          btnWithdraw.textContent = 'Submitting…';
+
+          fetch(window.location.origin + '/api/payment/withdraw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uuid: uuid, amount: n, bank_name: bankName, account_number: accountNumber })
+          })
+            .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+            .then(function (result) {
+              if (result.ok && result.data.success) {
+                if (result.data.new_balance != null && newBalanceEl) {
+                  var bal = parseFloat(result.data.new_balance);
+                  newBalanceEl.textContent = 'New balance: $' + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                  newBalanceEl.removeAttribute('hidden');
+                }
+                successWidget.removeAttribute('hidden');
+                btnWithdraw.textContent = 'Submit withdrawal';
+                btnWithdraw.disabled = false;
+                fetchBalance();
+              } else {
+                btnWithdraw.disabled = false;
+                btnWithdraw.textContent = 'Submit withdrawal';
+                showError(result.data && result.data.error ? result.data.error : 'Withdrawal failed.');
+              }
+            })
+            .catch(function () {
+              btnWithdraw.disabled = false;
+              btnWithdraw.textContent = 'Submit withdrawal';
+              showError('Unable to submit. Please try again.');
+            });
+        });
+      }
+
+      fetchBalance();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "oriona-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test-api.js",
+    "test:api": "node test-api.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "bcrypt": "^6.0.0",
+    "compression": "^1.7.5",
+    "@google/genai": "^1.39.0",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.13.4",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "form-data": "^4.0.5",
+    "helmet": "^8.0.0",
+    "http": "^0.0.1-security",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.16.1",
+    "nodemon": "^3.1.11",
+    "rate-limit-redis": "^4.3.1",
+    "redis": "^4.7.0",
+    "socket.io": "^4.8.3",
+    "speakeasy": "^2.0.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "swagger": "^0.7.5",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^13.0.0",
+    "winston": "^3.19.0"
+  }
+}

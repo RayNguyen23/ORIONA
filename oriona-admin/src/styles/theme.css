@@ -1,0 +1,106 @@
+/**
+ * ORIONA Admin — Design tokens and theme variables
+ * Professional light/dark themes with consistent spacing and typography.
+ */
+
+/* ----- Dark theme (default) ----- */
+[data-theme="dark"] {
+  /* Surfaces */
+  --admin-bg: #0f0f14;
+  --admin-surface: #16161d;
+  --admin-surface-elevated: #1c1c26;
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-strong: rgba(255, 255, 255, 0.12);
+
+  /* Text */
+  --admin-text: #f4f4f5;
+  --admin-text-muted: rgba(255, 255, 255, 0.55);
+  --admin-text-subtle: rgba(255, 255, 255, 0.4);
+
+  /* Brand & accents */
+  --admin-primary: #6366f1;
+  --admin-primary-hover: #818cf8;
+  --admin-primary-muted: rgba(99, 102, 241, 0.2);
+  --admin-success: #22c55e;
+  --admin-success-muted: rgba(34, 197, 94, 0.15);
+  --admin-warning: #eab308;
+  --admin-warning-muted: rgba(234, 179, 8, 0.15);
+  --admin-danger: #ef4444;
+  --admin-danger-muted: rgba(239, 68, 68, 0.15);
+
+  /* Inputs & controls */
+  --admin-input-bg: rgba(255, 255, 255, 0.06);
+  --admin-input-border: rgba(255, 255, 255, 0.1);
+  --admin-input-focus: rgba(99, 102, 241, 0.4);
+
+  /* Sidebar */
+  --admin-sidebar-bg: #12121a;
+  --admin-sidebar-border: rgba(255, 255, 255, 0.06);
+  --admin-nav-hover: rgba(255, 255, 255, 0.06);
+  --admin-nav-active: rgba(99, 102, 241, 0.2);
+  --admin-nav-active-text: #a5b4fc;
+
+  /* Shadows */
+  --admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --admin-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --admin-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ----- Light theme ----- */
+[data-theme="light"] {
+  /* Surfaces */
+  --admin-bg: #f8fafc;
+  --admin-surface: #ffffff;
+  --admin-surface-elevated: #ffffff;
+  --admin-border: rgba(0, 0, 0, 0.08);
+  --admin-border-strong: rgba(0, 0, 0, 0.12);
+
+  /* Text */
+  --admin-text: #0f172a;
+  --admin-text-muted: #64748b;
+  --admin-text-subtle: #94a3b8;
+
+  /* Brand & accents */
+  --admin-primary: #4f46e5;
+  --admin-primary-hover: #6366f1;
+  --admin-primary-muted: rgba(79, 70, 229, 0.12);
+  --admin-success: #16a34a;
+  --admin-success-muted: rgba(22, 163, 74, 0.12);
+  --admin-warning: #ca8a04;
+  --admin-warning-muted: rgba(202, 138, 4, 0.12);
+  --admin-danger: #dc2626;
+  --admin-danger-muted: rgba(220, 38, 38, 0.12);
+
+  /* Inputs & controls */
+  --admin-input-bg: #f1f5f9;
+  --admin-input-border: #e2e8f0;
+  --admin-input-focus: rgba(79, 70, 229, 0.4);
+
+  /* Sidebar */
+  --admin-sidebar-bg: #ffffff;
+  --admin-sidebar-border: rgba(0, 0, 0, 0.06);
+  --admin-nav-hover: #f1f5f9;
+  --admin-nav-active: rgba(79, 70, 229, 0.12);
+  --admin-nav-active-text: #4f46e5;
+
+  /* Shadows */
+  --admin-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --admin-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --admin-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Shared spacing & typography (theme-agnostic) */
+:root {
+  --admin-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --admin-radius-sm: 6px;
+  --admin-radius: 10px;
+  --admin-radius-lg: 14px;
+  --admin-space-1: 0.25rem;
+  --admin-space-2: 0.5rem;
+  --admin-space-3: 0.75rem;
+  --admin-space-4: 1rem;
+  --admin-space-5: 1.25rem;
+  --admin-space-6: 1.5rem;
+  --admin-space-8: 2rem;
+  --admin-transition: 0.2s ease;
+}
