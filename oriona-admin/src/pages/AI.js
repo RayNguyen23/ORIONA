@@ -7,7 +7,7 @@ const SUGGESTIONS = [
   "Summarize platform revenue and user vault.",
   "List assets and their current prices.",
   "How many transactions in the last 24 hours?",
-  "Set bot target for asset 1 to $10 for 60 minutes.",
+  "Summarize platform revenue.",
   "Add $500 budget to user 1.",
 ];
 
@@ -51,7 +51,7 @@ export default function AI() {
     <div className="dashboard-page">
       <h1 className="page-title">AI Assistant</h1>
       <p className="page-desc">
-        Use Gemini to automate admin tasks: ask questions, get summaries, or run safe actions (set bot target, stop bot, add budget, manage user). Set GEMINI_API_KEY on the server to enable.
+        Use Gemini to automate admin tasks: ask questions, get summaries, or run safe actions (manage user status). Set GEMINI_API_KEY on the server to enable.
       </p>
 
       <form onSubmit={handleSubmit} className="ai-form">
@@ -60,7 +60,7 @@ export default function AI() {
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. How many users signed up today? Summarize platform revenue. Suggest a bot target for asset 1."
+            placeholder="e.g. How many users signed up today? Summarize platform revenue."
             rows={4}
             className="ai-textarea"
             disabled={loading}

@@ -477,44 +477,6 @@ async function runAllTests() {
     }
   });
 
-  await test("Set bot target (admin)", async () => {
-    if (!adminToken) {
-      console.log("   ⚠️  Skipping: No admin token");
-      return;
-    }
-    
-    if (!assetId) {
-      const assetsResponse = await axios.get(`${API_URL}/assets/all`);
-      if (assetsResponse.data.length > 0) {
-        assetId = assetsResponse.data[0].id;
-      } else {
-        console.log("   ⚠️  Skipping: No assets available");
-        return;
-      }
-    }
-
-    try {
-      const response = await axios.post(
-        `${API_URL}/admin/bots/set-target`,
-        {
-          assetId: parseInt(assetId),
-          targetPrice: 1500.75,
-          durationMinutes: 30,
-        },
-        { headers: { Authorization: `Bearer ${adminToken}` } },
-      );
-      if (!response.data.success) {
-        throw new Error("Bot target setting failed");
-      }
-    } catch (error) {
-      if (error.response && error.response.status === 403) {
-        console.log("   ⚠️  Admin role not set");
-        throw new Error("Admin role required");
-      }
-      throw error;
-    }
-  });
-
   await test("Get financial report (admin)", async () => {
     if (!adminToken) {
       console.log("   ⚠️  Skipping: No admin token");

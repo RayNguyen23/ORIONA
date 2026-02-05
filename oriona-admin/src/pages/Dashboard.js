@@ -15,7 +15,6 @@ import {
   ReferenceLine,
 } from "recharts";
 import { admin, getHealth } from "../api";
-import PriceChart from "../components/PriceChart";
 import "./Dashboard.css";
 
 function formatMoney(n) {
@@ -82,10 +81,6 @@ export default function Dashboard() {
   const [databaseStatus, setDatabaseStatus] = useState({ series: [] });
   const [chartsLoading, setChartsLoading] = useState(true);
   const [deleteAllLoading, setDeleteAllLoading] = useState(false);
-  const [botsStatus, setBotsStatus] = useState({ bots: [] });
-  const [botPriceHistory, setBotPriceHistory] = useState({});
-  const [botActivityLog, setBotActivityLog] = useState([]);
-  const [stoppingAssetId, setStoppingAssetId] = useState(null);
   const [health, setHealth] = useState({ status: "unknown", db: false });
   const [dangerZoneOpen, setDangerZoneOpen] = useState(false);
   const [exportingCsv, setExportingCsv] = useState(false);
@@ -130,29 +125,6 @@ export default function Dashboard() {
     if (!loading) loadCharts();
   }, [loading, loadCharts]);
 
-  const loadBots = useCallback(() => {
-    admin.botsStatus().then((data) => setBotsStatus(data)).catch(() => setBotsStatus({ bots: [] }));
-  }, []);
-
-  useEffect(() => {
-    loadBots();
-    const t = setInterval(loadBots, 15000);
-    return () => clearInterval(t);
-  }, [loadBots]);
-
-  const loadBotActivityLog = useCallback(() => {
-    admin
-      .botsActivityLog(100)
-      .then((res) => setBotActivityLog(Array.isArray(res?.entries) ? res.entries : []))
-      .catch(() => setBotActivityLog([]));
-  }, []);
-
-  useEffect(() => {
-    loadBotActivityLog();
-    const t = setInterval(loadBotActivityLog, 8000);
-    return () => clearInterval(t);
-  }, [loadBotActivityLog]);
-
   const loadHealth = useCallback(() => {
     getHealth().then(setHealth).catch(() => setHealth({ status: "error", db: false }));
   }, []);
@@ -191,60 +163,6 @@ export default function Dashboard() {
       setExportingCsv(false);
     }
   }, [data]);
-
-  const handleStopBot = useCallback(
-    async (assetId) => {
-      setStoppingAssetId(assetId);
-      try {
-        await admin.stopBot(assetId);
-        await loadBots();
-      } catch (err) {
-        console.error("Stop bot failed:", err);
-      } finally {
-        setStoppingAssetId(null);
-      }
-    },
-    [loadBots],
-  );
-
-  const loadBotPriceHistory = useCallback(async () => {
-    const bots = botsStatus.bots || [];
-    if (bots.length === 0) {
-      setBotPriceHistory({});
-      return;
-    }
-    const byId = {};
-    await Promise.all(
-      bots.map(async (bot) => {
-        const id = Number(bot.assetId) || bot.assetId;
-        const key = Number.isFinite(id) ? id : String(bot.assetId);
-        try {
-          const data = await admin.getAssetDetails(id);
-          const hist = (data && data.price_history) || [];
-          const points = hist.map((h) => ({
-            price: Number(h.price) || 0,
-            timestamp: h.timestamp != null ? h.timestamp : h.created_at,
-          }));
-          byId[key] = points;
-          if (key !== id) byId[id] = points;
-        } catch {
-          byId[key] = [];
-          if (key !== id) byId[id] = [];
-        }
-      })
-    );
-    setBotPriceHistory(byId);
-  }, [botsStatus.bots]);
-
-  useEffect(() => {
-    if (!(botsStatus.bots && botsStatus.bots.length)) {
-      setBotPriceHistory({});
-      return;
-    }
-    loadBotPriceHistory();
-    const t = setInterval(loadBotPriceHistory, 10000); // Refetch every 10s so chart updates with engine
-    return () => clearInterval(t);
-  }, [botsStatus.bots, loadBotPriceHistory]);
 
   const handleDeleteAllProjects = useCallback(() => {
     if (
@@ -388,105 +306,6 @@ export default function Dashboard() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Bot activity log — all engine/bot events in overview */}
-      <div className="chart-block bot-activity-log-block">
-        <div className="chart-header">
-          <h2 className="chart-title">Bot activity log</h2>
-          <span className="bot-activity-log-count">{botActivityLog.length} entries</span>
-        </div>
-        <div className="bot-activity-log-list">
-          {botActivityLog.length === 0 ? (
-            <div className="bot-activity-log-empty">No bot activity yet. Set a target in Assets to see engine events here.</div>
-          ) : (
-            botActivityLog.map((entry, i) => (
-              <div key={`${entry.timestamp}-${i}`} className={`bot-activity-log-entry bot-activity-log-${entry.event || "info"}`}>
-                <span className="bot-activity-log-time">
-                  {entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString(undefined, { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}
-                </span>
-                <span className="bot-activity-log-event">{entry.event || "—"}</span>
-                <span className="bot-activity-log-msg">{entry.message || ""}</span>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Bot progress — Ghost Protocol: price movement (always show section; bar charts when bots exist) */}
-      <div className="chart-block bot-progress-block">
-        <div className="chart-header">
-          <h2 className="chart-title">Bot progress (Ghost Protocol) — Price movement</h2>
-        </div>
-        {botsStatus.bots && botsStatus.bots.length > 0 ? (
-          <div className="bot-price-movement-grid">
-            {botsStatus.bots.map((bot) => {
-              const id = bot.assetId;
-              const idNum = Number(id);
-              const raw = botPriceHistory[idNum] ?? botPriceHistory[id] ?? botPriceHistory[String(id)] ?? [];
-              const rawHistory = Array.isArray(raw) ? raw : [];
-              const targetPrice = Number(bot.targetPrice) || 0;
-              const currentPrice = Number(bot.currentPrice) || 0;
-              const isCompleted = Boolean(bot.completedAt);
-              const hasPriceData = rawHistory.length > 0 || (!isCompleted && Number.isFinite(currentPrice));
-              const targetTimeDisplay = (bot.targetEndTime || bot.completedAt)
-                ? new Date(bot.targetEndTime || bot.completedAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "medium" })
-                : "";
-              return (
-                <div key={bot.id ?? id} className={`bot-price-card ${isCompleted ? "bot-price-card-completed" : ""}`}>
-                  <div className="bot-price-card-header">
-                    <span className="bot-price-card-name">{bot.assetName || `Asset #${id}`}</span>
-                    <span className="bot-price-card-prices">
-                      {isCompleted ? (
-                        <span className="bot-price-card-mission-complete">
-                          Mission complete — Target ${formatPrice(targetPrice)} at {targetTimeDisplay}
-                        </span>
-                      ) : (
-                        <>
-                          ${formatPrice(currentPrice)} → ${formatPrice(targetPrice)}
-                          {bot.durationMinutes ? ` · ${bot.durationMinutes} min` : ""}
-                          {bot.isActiveInEngine && <span className="bot-price-card-live"> · Live</span>}
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  {!isCompleted && (
-                    <div className="bot-price-card-chart" style={hasPriceData ? { height: 240 } : undefined}>
-                      <PriceChart
-                        data={rawHistory}
-                        currentPrice={hasPriceData ? currentPrice : null}
-                        height={200}
-                        className="bot-price-card-price-chart"
-                      />
-                    </div>
-                  )}
-                  {isCompleted && (
-                    <div className="bot-price-card-mission-only">
-                      <span className="bot-price-card-mission-badge">Mission complete</span>
-                      <span className="bot-price-card-mission-detail">Target ${formatPrice(targetPrice)} at {targetTimeDisplay}</span>
-                    </div>
-                  )}
-                  {!isCompleted && (
-                    <div className="bot-price-card-actions">
-                      <button
-                        type="button"
-                        className="bot-price-card-stop"
-                        onClick={() => handleStopBot(id)}
-                        disabled={stoppingAssetId === id}
-                      >
-                        {stoppingAssetId === id ? "Stopping…" : "Stop bot"}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="bot-price-movement-empty">
-            No active or recent bots. Set a target in <strong>Assets</strong> to see price movement here.
-          </div>
-        )}
       </div>
 
       <div className="dashboard-charts">

@@ -16,10 +16,6 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actioning, setActioning] = useState(null);
-  const [addBudgetUser, setAddBudgetUser] = useState(null);
-  const [addBudgetAmount, setAddBudgetAmount] = useState("");
-  const [addBudgetSubmitting, setAddBudgetSubmitting] = useState(false);
-  const [addBudgetError, setAddBudgetError] = useState(null);
   const [detailUser, setDetailUser] = useState(null);
 
   const load = useCallback(() => {
@@ -60,38 +56,6 @@ export default function Users() {
       alert(err.message || "Action failed");
     } finally {
       setActioning(null);
-    }
-  };
-
-  const openAddBudget = (u) => {
-    setAddBudgetUser(u);
-    setAddBudgetAmount("");
-    setAddBudgetError(null);
-  };
-
-  const closeAddBudget = () => {
-    setAddBudgetUser(null);
-    setAddBudgetAmount("");
-    setAddBudgetError(null);
-  };
-
-  const handleAddBudget = async (e) => {
-    e.preventDefault();
-    const amount = parseFloat(addBudgetAmount);
-    if (!addBudgetUser || !Number.isFinite(amount) || amount <= 0) {
-      setAddBudgetError("Enter a valid positive amount.");
-      return;
-    }
-    setAddBudgetError(null);
-    setAddBudgetSubmitting(true);
-    try {
-      await admin.addBudget(addBudgetUser.id, amount);
-      load();
-      closeAddBudget();
-    } catch (err) {
-      setAddBudgetError(err.message || "Failed to add budget");
-    } finally {
-      setAddBudgetSubmitting(false);
     }
   };
 
@@ -178,15 +142,6 @@ export default function Users() {
                       <>
                         <button
                           type="button"
-                          className="btn-sm btn-add-budget"
-                          disabled={actioning === u.id}
-                          onClick={() => openAddBudget(u)}
-                          title="Add money to this user's account"
-                        >
-                          Add budget
-                        </button>
-                        <button
-                          type="button"
                           className="btn-sm btn-reset"
                           disabled={actioning === u.id || u.role === "ADMIN"}
                           onClick={() => handleManage(u.id, "RESET")}
@@ -211,45 +166,6 @@ export default function Users() {
           </tbody>
         </table>
       </div>
-      {addBudgetUser && (
-        <div className="add-budget-overlay" onClick={closeAddBudget} aria-hidden="true">
-          <div className="add-budget-widget" onClick={(e) => e.stopPropagation()}>
-            <div className="add-budget-header">
-              <h3>Add budget</h3>
-              <button type="button" className="add-budget-close" onClick={closeAddBudget} aria-label="Close">
-                ×
-              </button>
-            </div>
-            <p className="add-budget-user">
-              User: <strong>{addBudgetUser.email}</strong> (ID: {addBudgetUser.id}) · Current balance: ${formatMoney(addBudgetUser.balance)}
-            </p>
-            <form onSubmit={handleAddBudget} className="add-budget-form">
-              {addBudgetError && <div className="add-budget-error">{addBudgetError}</div>}
-              <label>
-                <span>Amount (USD)</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="e.g. 100"
-                  value={addBudgetAmount}
-                  onChange={(e) => setAddBudgetAmount(e.target.value)}
-                  autoFocus
-                />
-              </label>
-              <div className="add-budget-actions">
-                <button type="button" className="btn-cancel" onClick={closeAddBudget}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-submit" disabled={addBudgetSubmitting}>
-                  {addBudgetSubmitting ? "Adding…" : "Add"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {detailUser && (
         <div className="add-budget-overlay" onClick={() => setDetailUser(null)} aria-hidden="true">
           <div className="add-budget-widget user-detail-widget" onClick={(e) => e.stopPropagation()}>
@@ -269,7 +185,6 @@ export default function Users() {
             <p className="user-detail-hint">View transactions for this user in <strong>Transactions</strong> (filter by User ID: {detailUser.id}).</p>
             <div className="add-budget-actions">
               <button type="button" className="btn-cancel" onClick={() => setDetailUser(null)}>Close</button>
-              <button type="button" className="btn-submit" onClick={() => { openAddBudget(detailUser); setDetailUser(null); }}>Add budget</button>
             </div>
           </div>
         </div>

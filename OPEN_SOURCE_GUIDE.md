@@ -4,16 +4,14 @@
 
 ---
 
-## What gets exposed if you open source server and admin
+## What is in the public codebase
 
-If you make **oriona-server** and **oriona-admin** public, anyone can see in the **code**:
+The **server** and **oriona-admin** in this repo have been stripped of:
 
-- **Income / financial logic** — How revenue, deposits, user vault, and financial reports are calculated (endpoints, SQL, dashboard UI).
-- **Bot / market-price logic** — How the Ghost Protocol engine works: tick loop, set target, price matrix, bot activity log, and how the bot changes market prices.
+- **Automated market / bot logic** — No set-target, stop-bot, price-matrix, or activity-log endpoints or UI.
+- **Add funds / add budget** — No admin UI or API to credit user balances.
 
-**Important:** Opening the repo exposes the **mechanism** (how it works), not your **live data**. Your actual revenue, user counts, and bot activity live in your database and runtime; they are not in the repo. So unless you deploy the admin publicly without auth, people see the *code*, not your *numbers*.
-
-If you **do not** want anyone to see how income is aggregated or how the bot drives prices, keep **server** and **admin** **private** and open source only the rest (see options below).
+What remains in the code: income/financial reporting (how revenue and vault are calculated), user/transaction/asset management, database viewer, and AI assistant (manage user status only). Your **live data** (revenue, user counts) stays in your database and is not in the repo.
 
 ---
 
@@ -77,9 +75,9 @@ If you want to **keep** the same repo and its history but remove or change sensi
 
 | Repo | Contents | If public, they see … |
 |------|----------|------------------------|
-| **server** | Node.js API, Socket.IO, **engine, financial endpoints, bot endpoints** | Income logic, Ghost Protocol / bot logic, how prices are driven |
-| **oriona-admin** | React admin dashboard | UI for financial overview, bot controls, AI assistant — structure of what admins see |
-| **oriona-mobile-official** | Expo (React Native) app | Client app only; no server income or bot logic |
+| **server** | Node.js API, Socket.IO, engine, financial endpoints | Income logic, user/asset/transaction APIs; no bot or add-funds endpoints |
+| **oriona-admin** | React admin dashboard | UI for financial overview, users, assets, DB viewer, AI assistant; no bot or add-funds UI |
+| **oriona-mobile-official** | Expo (React Native) app | Client app only |
 | **oriona-contracts** | OrionaFragments (mint/burn), Hardhat 2 | On-chain ownership contract only |
 | **oriona-blockchain** | OrionaRWA (ERC1155), Hardhat 3 | RWA contract only |
 
@@ -88,8 +86,8 @@ If you want to **keep** the same repo and its history but remove or change sensi
 1. **Open source only mobile + contracts + blockchain (recommended if you want to hide income and bot logic)**  
    Keep **oriona-server** and **oriona-admin** **private**. Publish only **oriona-mobile**, **oriona-contracts**, **oriona-blockchain**. In the meta repo README, list only these three as public; say “Backend and admin are private” and that others need to run their own server (or use your hosted API) to use the mobile app.
 
-2. **Open source everything**  
-   Accept that the *mechanism* (income aggregation, Ghost Protocol / bot) is visible in code. Your *data* (revenue, bot logs) stays in your DB and is not exposed unless you deploy admin publicly.
+2. **Open source everything (current state)**  
+   The repo is already stripped: no bot or add-funds in code. Financial reporting and user/asset management are visible; your live data stays in your DB.
 
 3. **Open source a “community” server/admin**  
    Maintain a second, stripped version of server (no engine, no financial report, no bot endpoints) and admin (no financial dashboard, no bot controls) and publish those. More work; you maintain two codebases.
@@ -277,7 +275,7 @@ If any repo ever had `.env` or real keys committed:
 
 | Step | Action |
 |------|--------|
-| 0 | **Decide which repos to open source:** All 5, or only mobile + contracts + blockchain (keep server and admin private to hide income and bot logic). |
+| 0 | **Decide which repos to open source:** All 5, or only mobile + contracts + blockchain (keep server and admin private). |
 | 0b | **Avoid leaking past commits:** If any repo ever had real values in `.env.example` or `.env` (or other secrets) in **any** commit, do **not** push that history. Use a **fresh repo** (copy files, init git, one commit, push) or **rewrite history** (git filter-repo / BFG). See section “Previous commits will appear”. |
 | 1 | In **each repo you will publish**: confirm no `.env`/secrets in **current** files, LICENSE, README, .gitignore |
 | 2 | Create **public repos** on GitHub for those only (and optionally 1 meta repo) |

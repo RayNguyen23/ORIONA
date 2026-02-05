@@ -101,11 +101,6 @@ export const admin = {
   // Dashboard quick stats come from financialReport (newUsersToday, transactionsLast24h, etc.)
   manageUser: (userId, action) =>
     api("/api/admin/users/manage", { method: "POST", body: JSON.stringify({ userId, action }) }),
-  addBudget: (userId, amount) =>
-    api("/api/admin/users/add-budget", {
-      method: "POST",
-      body: JSON.stringify({ userId: Number(userId), amount: Number(amount) }),
-    }),
   addAsset: (formData) => {
     const token = getToken();
     const headers = {};
@@ -125,16 +120,6 @@ export const admin = {
       return data;
     });
   },
-  setBotTarget: (assetId, targetPrice, durationMinutes) =>
-    api("/api/admin/bots/set-target", {
-      method: "POST",
-      body: JSON.stringify({ assetId, targetPrice, durationMinutes }),
-    }),
-  setPriceMatrix: (assetId, matrix) =>
-    api("/api/admin/bots/set-price-matrix", {
-      method: "POST",
-      body: JSON.stringify({ assetId: Number(assetId), matrix }),
-    }),
   deleteAllAssets: () =>
     api("/api/admin/assets/all", { method: "DELETE" }),
   deleteAllProjects: () =>
@@ -158,14 +143,6 @@ export const admin = {
     api("/api/admin/database/query", {
       method: "POST",
       body: JSON.stringify({ key: key || "", query: query || undefined }),
-    }),
-  botsStatus: () => api("/api/admin/bots/status"),
-  botsActivityLog: (limit) =>
-    api(`/api/admin/bots/activity-log${limit != null ? `?limit=${limit}` : ""}`),
-  stopBot: (assetId) =>
-    api("/api/admin/bots/stop", {
-      method: "POST",
-      body: JSON.stringify({ assetId: Number(assetId) }),
     }),
   getAssetDetails: (id) => api(`/api/assets/details/${encodeURIComponent(id)}`),
   aiQuery: (prompt) =>

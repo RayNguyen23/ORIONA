@@ -140,64 +140,6 @@ router.delete("/projects/all", adminController.deleteAllProjects);
 
 /**
  * @swagger
- * /api/admin/bots/set-target:
- *   post:
- *     summary: Cấu hình Ghost Protocol Bot
- *     description: Thiết lập mục tiêu giá cho bot giao dịch tự động
- *     tags: [Admin]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - assetId
- *               - targetPrice
- *               - durationMinutes
- *             properties:
- *               assetId:
- *                 type: integer
- *                 description: ID của tài sản
- *                 example: 1
- *               targetPrice:
- *                 type: number
- *                 description: Giá mục tiêu
- *                 example: 10.5
- *               durationMinutes:
- *                 type: integer
- *                 description: Thời gian hoạt động (phút)
- *                 example: 60
- *     responses:
- *       200:
- *         description: Đã kích hoạt Bot thành công
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 message:
- *                   type: string
- *       400:
- *         description: Dữ liệu không hợp lệ
- *       401:
- *         description: Chưa xác thực hoặc không phải admin
- *       404:
- *         description: Không tìm thấy tài sản
- *       500:
- *         description: Lỗi hệ thống
- */
-
-router.post("/bots/set-target", adminController.setBotTarget);
-router.post("/bots/set-price-matrix", adminController.setPriceMatrix);
-router.post("/bots/stop", adminController.stopBot);
-
-/**
- * @swagger
  * /api/admin/financial/report:
  *   get:
  *     summary: Xem báo cáo tài chính tổng quan
@@ -231,7 +173,6 @@ router.post("/bots/stop", adminController.stopBot);
 router.get("/financial/report", adminController.getFinancialOverview);
 
 router.get("/users", adminController.listUsers);
-router.post("/users/add-budget", adminController.addBudget);
 router.get("/transactions", adminController.listTransactions);
 
 router.get("/stats/user-growth", adminController.getStatsUserGrowth);
@@ -244,9 +185,6 @@ router.put("/database/tables/:tableName/rows", adminController.updateTableRow);
 router.delete("/database/tables/:tableName/rows/:id", adminController.deleteTableRow);
 router.post("/database/tables/:tableName/rows/copy", adminController.copyTableRow);
 router.post("/database/query", adminController.runDatabaseQuery);
-
-router.get("/bots/status", adminController.getBotsStatus);
-router.get("/bots/activity-log", adminController.getBotsActivityLog);
 
 /**
  * @swagger

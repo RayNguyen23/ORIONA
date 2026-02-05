@@ -2,59 +2,22 @@
  * ORIONA Gemini AI Service
  * Uses Google Gemini API to automate admin tasks: answer questions, summarize data, execute safe actions.
  * Set GEMINI_API_KEY in .env to enable.
- * When the model requests an action (set_bot_target, stop_bot, add_budget, manage_user_status), we execute it and return results.
+ * When the model requests manage_user_status, we execute it and return results.
  */
 
 const db = require("../config/db");
-const engineService = require("./engineService");
 const adminActionService = require("./adminActionService");
 
 const SYSTEM_PROMPT = `You are an admin assistant for ORIONA, a fractional 3D asset trading platform.
-You have access to the current platform context (stats, users, transactions, assets, bots).
+You have access to the current platform context (stats, users, transactions, assets).
 Answer questions concisely. When asked to summarize or report, use the context provided.
-When the user asks you to perform an action (set a bot target, stop a bot, add budget to a user, manage user status), use the provided tools to execute it. Only call tools when the user clearly requests that action and you have the needed parameters (e.g. asset ID, user ID, amount). Use context to infer IDs when reasonable.
+When the user asks you to change user status (ban, activate, reset a user), use the provided tool. Only call the tool when the user clearly requests that action and you have the needed parameters (user ID, action).
 Do not make up numbers; use only the context provided. If context is missing, say so.`;
 
 /**
  * Tool declarations for Gemini function calling (safe admin actions only).
  */
 const TOOL_DECLARATIONS = [
-  {
-    name: "set_bot_target",
-    description: "Set the Ghost Protocol bot target for an asset: target price and duration in minutes. Use when the user asks to set a bot target, drive price, or activate bot for an asset.",
-    parametersJsonSchema: {
-      type: "object",
-      properties: {
-        assetId: { type: "integer", description: "Asset ID (from context.assets)" },
-        targetPrice: { type: "number", description: "Target fragment price" },
-        durationMinutes: { type: "integer", description: "Duration in minutes (default 60)" },
-      },
-      required: ["assetId", "targetPrice"],
-    },
-  },
-  {
-    name: "stop_bot",
-    description: "Stop the bot for a given asset. Use when the user asks to stop the bot for an asset.",
-    parametersJsonSchema: {
-      type: "object",
-      properties: {
-        assetId: { type: "integer", description: "Asset ID" },
-      },
-      required: ["assetId"],
-    },
-  },
-  {
-    name: "add_budget",
-    description: "Add balance (credit) to a user. Use when the user asks to add budget, credit, or deposit for a user.",
-    parametersJsonSchema: {
-      type: "object",
-      properties: {
-        userId: { type: "integer", description: "User ID" },
-        amount: { type: "number", description: "Amount to add (positive number)" },
-      },
-      required: ["userId", "amount"],
-    },
-  },
   {
     name: "manage_user_status",
     description: "Change user status: ACTIVE, BANNED (or BAN), or RESET (reset balance to 5000 and clear portfolios). Use when the user asks to ban, activate, or reset a user.",
@@ -70,7 +33,7 @@ const TOOL_DECLARATIONS = [
 ];
 
 /**
- * Build JSON context for Gemini (financial summary, user count, recent stats, bots).
+ * Build JSON context for Gemini (financial summary, user count, recent stats).
  */
 async function getContext() {
   const context = {
@@ -102,11 +65,6 @@ async function getContext() {
       total_value: a.total_value,
       apy: a.apy,
     }));
-    const engineAssets = engineService.assets || {};
-    context.activeBots = Object.keys(engineAssets).filter((id) => {
-      const a = engineAssets[id];
-      return a && (a.target != null || (a.priceMatrix && a.priceMatrix.length > 0));
-    });
   } catch (err) {
     context.error = err.message;
   }

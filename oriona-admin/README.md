@@ -1,6 +1,6 @@
 # Oriona Admin — Documentation
 
-Admin dashboard for the ORIONA server: stats, users, transactions, assets, Ghost Protocol bot targets.
+Admin dashboard for the ORIONA server: stats, users, transactions, assets.
 
 **Part of ORIONA (one repo).** For the full stack and how to run everything together, see the repo root [README](../README.md) and [INTEGRATION.md](../INTEGRATION.md).
 
@@ -38,7 +38,7 @@ Open [http://localhost:3000](http://localhost:3000). Sign in with an admin accou
 - **Overview** — Total users, money in, platform revenue, user vault, fragments circulating (from `/api/admin/financial/report`).
 - **Users** — List, search, paginate; reset balance/portfolio, ban, activate.
 - **Transactions** — List with type filter (BUY, SELL, DIVIDEND, DEPOSIT, RESET) and pagination.
-- **Assets** — List assets, add new 3D assets (name, value, APY, .obj), set Ghost Protocol bot target / price matrix.
+- **Assets** — List assets, add new 3D assets (name, value, APY, .obj).
 - **Database** — View tables, run read-only SQL (with ADMIN_QUERY_KEY).
 
 ---

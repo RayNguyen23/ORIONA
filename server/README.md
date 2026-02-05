@@ -121,7 +121,7 @@ Manual: run SQL files in MySQL client (SOURCE path/to/001_....sql; etc.).
 ### Migration summary
 
 **Core:** users (001), assets (002), portfolios (003), transactions (004), price_history (005).  
-**System:** bot_trajectories (006), ghost_events (007), market_stats (012).  
+**System:** trajectories (006), ghost_events (007), market_stats (012).  
 **Activity:** whale_activity (013), earnings_history (014).  
 **Schema updates:** 015 (assets columns), 016 (portfolios purchase_price_avg), 017 (seed).  
 **Later:** 018–028 (uuid, withdraw, indexes for scale, etc.).  

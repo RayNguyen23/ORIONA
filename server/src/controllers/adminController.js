@@ -8,7 +8,7 @@ const path = require("path");
 
 /**
  * ORIONA ADMIN CONTROLLER
- * Quản lý tài sản, điều tiết Bot và báo cáo tài chính
+ * Quản lý tài sản và báo cáo tài chính
  */
 
 // 1. Niêm yết tài sản mới (Xử lý .obj và thông tin tài chính)
@@ -77,7 +77,7 @@ exports.addNewAsset = async (req, res) => {
 
     const newAssetId = result.insertId;
 
-    // Cập nhật vào Engine ngay lập tức để Bot có thể bắt đầu làm việc
+    // Sync asset to engine for pricing
     if (engineService && typeof engineService.syncAssetFromDB === "function") {
       await engineService.syncAssetFromDB(newAssetId, fragmentPrice, v_apy);
     }
@@ -126,58 +126,7 @@ exports.deleteAllAssets = async (req, res) => {
   }
 };
 
-// 2. Ghost Protocol: Thiết lập mục tiêu giá cho Bot
-exports.setBotTarget = async (req, res) => {
-  try {
-    const result = await adminActionService.setBotTarget(req.body);
-    res.json(result);
-  } catch (err) {
-    const status = err.message === "Asset not found" ? 404 : 400;
-    res.status(status).json({ error: err.message || "Failed to set bot target" });
-  }
-};
-
-// 2b. Price matrix: drive market price through a sequence of segments; each item has target_price and duration_minutes
-exports.setPriceMatrix = async (req, res) => {
-  const { assetId, matrix } = req.body;
-
-  try {
-    const v_assetId = parseInt(assetId, 10);
-    if (isNaN(v_assetId) || !Array.isArray(matrix) || matrix.length === 0) {
-      return res.status(400).json({ error: "Invalid parameters: assetId (number) and matrix (non-empty array) required" });
-    }
-
-    const idNum = Number(v_assetId);
-    const inEngine = engineService.assets && engineService.assets[idNum];
-    if (!inEngine && engineService.syncAssetFromDB) {
-      const assetRow = await assetModel.findById(v_assetId);
-      if (assetRow) {
-        await engineService.syncAssetFromDB(
-          v_assetId,
-          assetRow.fragment_price,
-          assetRow.apy,
-        );
-      } else {
-        return res.status(404).json({ error: "Asset not found" });
-      }
-    }
-
-    if (engineService && typeof engineService.setPriceMatrix === "function") {
-      engineService.setPriceMatrix(v_assetId, matrix);
-    }
-
-    const totalMin = matrix.reduce((sum, row) => sum + (Number(row.duration_minutes ?? row.durationMinutes) || 0), 0);
-    res.json({
-      success: true,
-      message: `Price matrix set for Asset #${v_assetId}: ${matrix.length} segments (${totalMin} min total)`,
-    });
-  } catch (err) {
-    console.error("Price Matrix Error:", err.message);
-    res.status(500).json({ error: "Failed to set price matrix" });
-  }
-};
-
-// 3. Báo cáo tài chính (Money In / Money Out / Active Users) + quick stats for admin dashboard
+// 2. Báo cáo tài chính (Money In / Money Out / Active Users) + quick stats for admin dashboard
 exports.getFinancialOverview = async (req, res) => {
   try {
     const [deposits] = await db.execute(
@@ -346,17 +295,6 @@ exports.manageUserStatus = async (req, res) => {
     res.json(result);
   } catch (err) {
     res.status(400).json({ error: err.message || "User management action failed" });
-  }
-};
-
-// 6b. Add budget to a user (credit balance)
-exports.addBudget = async (req, res) => {
-  try {
-    const result = await adminActionService.addBudget(req.body || {});
-    return res.json(result);
-  } catch (err) {
-    const status = err.message === "User not found" ? 404 : 400;
-    return res.status(status).json({ error: err.message || "Failed to add budget" });
   }
 };
 
@@ -662,80 +600,6 @@ exports.runDatabaseQuery = async (req, res) => {
     return res.json({ columns, rows: data });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Query failed" });
-  }
-};
-
-// 17. Bots status — active and recently completed (mission complete); include completed_at and target time for display
-exports.getBotsStatus = async (req, res) => {
-  try {
-    const [rows] = await db.execute(
-      `SELECT bt.id, bt.asset_id, bt.target_price, bt.duration_minutes, bt.is_active, bt.created_at, bt.completed_at,
-              a.name as asset_name, a.fragment_price as current_price
-       FROM bot_trajectories bt
-       JOIN assets a ON a.id = bt.asset_id
-       WHERE bt.is_active = 1
-          OR (bt.completed_at IS NOT NULL AND bt.completed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY))
-       ORDER BY COALESCE(bt.completed_at, bt.created_at) DESC, bt.id DESC`,
-    );
-    const list = rows.map((r) => {
-      const assetId = r.asset_id;
-      const idNum = Number(assetId);
-      const engineAsset = engineService.assets && engineService.assets[idNum];
-      const current = engineAsset != null && typeof engineAsset.price === "number"
-        ? engineAsset.price
-        : parseFloat(r.current_price || 0);
-      const target = parseFloat(r.target_price || 0);
-      let percentToTarget = 0;
-      if (target > 0) {
-        percentToTarget = Math.min(100, Math.round((current / target) * 100));
-      }
-      const hasActiveTarget = engineService.hasActiveTarget && engineService.hasActiveTarget(idNum);
-      const completedAt = r.completed_at ? (r.completed_at instanceof Date ? r.completed_at.toISOString() : r.completed_at) : null;
-      const createdAt = r.created_at ? (r.created_at instanceof Date ? r.created_at.getTime() : new Date(r.created_at).getTime()) : null;
-      const durationMs = (r.duration_minutes || 0) * 60 * 1000;
-      const targetEndTime = createdAt && durationMs ? new Date(createdAt + durationMs).toISOString() : null;
-      return {
-        id: r.id,
-        assetId,
-        assetName: r.asset_name,
-        targetPrice: target,
-        currentPrice: current,
-        durationMinutes: r.duration_minutes,
-        isActive: Boolean(r.is_active),
-        isActiveInEngine: !!hasActiveTarget,
-        percentToTarget,
-        completedAt,
-        targetEndTime,
-      };
-    });
-    res.json({ bots: list });
-  } catch (err) {
-    console.error("getBotsStatus error:", err.message);
-    res.status(500).json({ error: "Failed to fetch bots status", details: err.message });
-  }
-};
-
-// 18. Stop bot — clear target in engine and mark trajectory inactive in DB
-exports.stopBot = async (req, res) => {
-  try {
-    const result = await adminActionService.stopBot(req.body || {});
-    res.json(result);
-  } catch (err) {
-    res.status(400).json({ error: err.message || "Failed to stop bot" });
-  }
-};
-
-// 19. Bot activity log — recent engine/bot events for admin overview
-exports.getBotsActivityLog = async (req, res) => {
-  try {
-    const limit = Math.min(100, parseInt(req.query.limit, 10) || 100);
-    const entries = engineService.getActivityLog && typeof engineService.getActivityLog === "function"
-      ? engineService.getActivityLog(limit)
-      : [];
-    res.json({ entries });
-  } catch (err) {
-    console.error("getBotsActivityLog error:", err.message);
-    res.status(500).json({ error: "Failed to fetch bot activity log", details: err.message });
   }
 };
 
