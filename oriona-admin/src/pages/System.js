@@ -1,21 +1,17 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { getHealth, admin } from "../api";
+import { getHealth } from "../api";
 import "./Dashboard.css";
 
 export default function System() {
   const [health, setHealth] = useState({ status: "unknown", db: false });
-  const [botsStatus, setBotsStatus] = useState({ bots: [] });
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
     setLoading(true);
-    Promise.all([
-      getHealth().catch(() => ({ status: "error", db: false })),
-      admin.botsStatus().catch(() => ({ bots: [] })),
-    ]).then(([h, bots]) => {
-      setHealth(h);
-      setBotsStatus(bots);
-    }).finally(() => setLoading(false));
+    getHealth()
+      .catch(() => ({ status: "error", db: false }))
+      .then(setHealth)
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -58,14 +54,6 @@ export default function System() {
             <span className="stat-subtitle">{dbOk ? "MySQL reachable" : "Connection failed"}</span>
           </div>
         </div>
-        <div className="stat-card">
-          <span className="stat-icon">🤖</span>
-          <div className="stat-content">
-            <span className="stat-value">{(botsStatus.bots || []).length}</span>
-            <span className="stat-title">Active / recent bots</span>
-            <span className="stat-subtitle">Ghost Protocol (from Assets)</span>
-          </div>
-        </div>
       </div>
 
       <div className="chart-block" style={{ maxWidth: "560px" }}>
@@ -86,7 +74,7 @@ export default function System() {
       </div>
 
       <p className="dashboard-timestamp" style={{ marginTop: "1.5rem" }}>
-        Auto-refresh every 15s. Use <strong>Overview</strong> for charts and bot activity.
+        Auto-refresh every 15s. Use <strong>Overview</strong> for charts.
       </p>
     </div>
   );

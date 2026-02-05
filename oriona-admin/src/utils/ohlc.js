@@ -40,7 +40,7 @@ export function aggregateToOHLC(priceHistory, intervalSeconds = 1) {
 
 /**
  * Build OHLC array for TradingView Lightweight Charts: { time: unix_seconds, open, high, low, close }.
- * Optionally update the last (current) candle with livePrice for real-time bot updates.
+ * Optionally update the last (current) candle with livePrice for real-time updates.
  * @param {Array<{ price: number, timestamp: string|number|Date }>} priceHistory
  * @param {number} intervalSeconds - Candle period in seconds (e.g. 60 = 1 minute)
  * @param {number|null} livePrice - If provided, last candle's close/high/low update dynamically (current candle)

@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 3001;
 // 1. Tạo Server HTTP từ ứng dụng Express
 const server = http.createServer(app);
 
-// 2. Khởi động EngineService (Ghost Protocol & Streaming Dividends)
+// 2. Start EngineService (pricing & streaming dividends)
 async function bootstrap() {
   try {
     logger.info("🛰️ Starting ORIONA Core Engine...");

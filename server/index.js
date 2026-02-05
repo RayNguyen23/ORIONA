@@ -3,8 +3,8 @@
  * ------------------------------------------------
  * Features:
  * - Fractional Ownership (10M Fragments/Asset)
- * - Ghost Protocol (60% Market Maker Bots)
- * - Trajectory Price Anchoring (Admin Control)
+ * - Market simulation
+ * - Trajectory (Admin Control)
  * - Random Events (Market Volatility & Hazards)
  * - Secure Wallet System (Fixes Undefined Errors)
  * - Full Event Logging (to file and console)
@@ -22,7 +22,7 @@ class OrionaEngine {
 
     // Configuration
     this.PLATFORM_FEE_RATE = 0.025; // 2.5% fee per transaction
-    this.BOT_RATIO = 0.6; // 60% bots, 40% real users
+    this.SIM_RATIO = 0.6; // 60% simulated, 40% real users
     this.LOG_FILE = "oriona_activity.log";
 
     // Khởi tạo file log mới
@@ -65,23 +65,22 @@ class OrionaEngine {
   }
 
   initializeSystem(totalUsers) {
-    const botCount = Math.floor(totalUsers * this.BOT_RATIO);
+    const simCount = Math.floor(totalUsers * this.SIM_RATIO);
     for (let i = 0; i < totalUsers; i++) {
-      const isBot = i < botCount;
-      const uid = isBot
-        ? `BOT_${i.toString().padStart(3, "0")}`
+      const isSim = i < simCount;
+      const uid = isSim
+        ? `SIM_${i.toString().padStart(3, "0")}`
         : `USER_${i.toString().padStart(3, "0")}`;
 
-      this.users.push({ id: uid, isBot });
+      this.users.push({ id: uid, isSim });
       const wallet = this.getWallet(uid);
 
-      // Cấp vốn ban đầu
-      wallet.balance = isBot ? 1000000 : 5000;
+      wallet.balance = isSim ? 1000000 : 5000;
     }
-    this.log("SYSTEM", "Ghost Protocol Active", {
+    this.log("SYSTEM", "Market simulation active", {
       totalUsers,
-      botCount,
-      real: totalUsers - botCount,
+      simulated: simCount,
+      real: totalUsers - simCount,
     });
   }
 
@@ -117,7 +116,7 @@ class OrionaEngine {
     });
   }
 
-  // --- MODULE 3: MARKET DYNAMICS (BOTS & EVENTS) ---
+  // --- MODULE 3: MARKET DYNAMICS ---
   processMarketTick(assetId) {
     const asset = this.assets[assetId];
     const traj = this.targetTrajectories[assetId];
@@ -130,7 +129,7 @@ class OrionaEngine {
     const idealPrice =
       traj.startPrice + (traj.targetPrice - traj.startPrice) * progress;
 
-    // 2. Ghost Protocol Logic: Biến động ngẫu nhiên nhưng có "lực hút" về giá mục tiêu
+    // 2. Drift toward target with random volatility
     const volatility = (Math.random() * 0.006 - 0.003) * asset.fragmentPrice;
     const drift = (idealPrice - asset.fragmentPrice) * 0.35; // Hút về giá lý tưởng 35% mỗi nhịp
 
@@ -222,7 +221,7 @@ class OrionaEngine {
 
 const engine = new OrionaEngine();
 
-// 1. Khởi tạo 100 người dùng (60% bot)
+// 1. Initialize 100 users (60% simulated)
 engine.initializeSystem(100);
 
 // 2. Tạo tài sản 3.2 triệu USD
@@ -237,7 +236,7 @@ engine.invest("USER_045", "OR-01", 1000);
 console.log("\n--- ORIONA ENGINE LIVE FEED (Press Ctrl+C to stop) ---\n");
 
 const runtime = setInterval(() => {
-  // Cập nhật biến động thị trường (Bot & Trajectory)
+  // Market tick (trajectory)
   const market = engine.processMarketTick("OR-01");
   engine.triggerRandomEvent("OR-01");
 

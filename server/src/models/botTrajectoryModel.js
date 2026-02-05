@@ -1,7 +1,7 @@
 const db = require("../config/db");
 
 /**
- * Mark the active bot trajectory for an asset as completed (mission complete at target time).
+ * Legacy: trajectory completion (DB table bot_trajectories). Not used in public engine.
  */
 async function markCompletedForAsset(assetId) {
   const [rows] = await db.execute(

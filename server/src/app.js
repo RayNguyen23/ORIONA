@@ -109,13 +109,13 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 // 5. Định nghĩa các API Endpoints
 app.use("/api/auth", authRoutes); // Đăng ký, Đăng nhập, Reset
 app.use("/api/assets", assetRoutes); // Xem thị trường, biểu đồ, ví mảnh
-app.use("/api/admin", adminRoutes); // Quản trị Bot, Niêm yết 3D
+app.use("/api/admin", adminRoutes);
 app.use("/api/profile", profileRoutes); // Profile management
 app.use("/api/portfolio", portfolioRoutes); // Portfolio and fragments
 app.use("/api/trade", tradeRoutes); // Buy/sell fragments
 app.use("/api/transactions", transactionRoutes); // Transaction history
 app.use("/api/market", marketRoutes); // Market stats, trending, whale activity
-app.use("/api/ghost-events", ghostEventRoutes); // Ghost protocol events
+app.use("/api/ghost-events", ghostEventRoutes);
 app.use("/api/payment", paymentRoutes); // Client payment verification (Sepay)
 app.use("/api/watchlist", watchlistRoutes); // User favorites / watchlist
 app.use("/api/price-alerts", priceAlertsRoutes); // Price alerts

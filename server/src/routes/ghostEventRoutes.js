@@ -6,7 +6,7 @@ const ghostEventController = require("../controllers/ghostEventController");
  * @swagger
  * tags:
  * - name: Ghost Events
- *   description: Quản lý Ghost Protocol events
+ *   description: Market events
  */
 
 /**

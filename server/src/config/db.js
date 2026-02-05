@@ -3,7 +3,7 @@ require("dotenv").config();
 
 /**
  * ORIONA DATABASE CONFIGURATION
- * Sử dụng Connection Pool để tối ưu hóa hiệu suất cho Ghost Protocol
+ * Connection pool for database
  */
 
 const dbConfig = {

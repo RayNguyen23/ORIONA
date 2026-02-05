@@ -389,7 +389,7 @@ export default function Home() {
           </View>
         )}
 
-        {/* Active Ghost Protocol */}
+        {/* Market status */}
         {activeGhostEvent && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
